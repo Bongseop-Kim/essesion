@@ -6,7 +6,7 @@ from typing import Annotated, Any, Literal, cast, get_args
 from pydantic import AfterValidator, BaseModel, Field, field_validator
 
 from api.domains.reform.schemas import ReformDataIn
-from api.schemas import ORMModel
+from api.schemas import ORMModel, ProductId
 
 MAX_ORDER_ITEMS = 50
 MAX_ORDER_QUANTITY = 10_000
@@ -43,7 +43,7 @@ class OrderItemIn(BaseModel):
     item_id: ItemId
     item_type: Literal["product", "reform"]
     quantity: int = Field(le=MAX_ORDER_QUANTITY)
-    product_id: int | None = None
+    product_id: ProductId | None = None
     selected_option_id: str | None = Field(default=None, max_length=MAX_OPTION_ID_LENGTH)
     reform_data: ReformDataIn | None = None
     applied_user_coupon_id: uuid.UUID | None = None

@@ -7,7 +7,12 @@
 개별 모델에만 필요한 설정은 그 모델에서 직접 지정한다.
 """
 
-from pydantic import BaseModel, ConfigDict
+from typing import Annotated
+
+from pydantic import BaseModel, ConfigDict, Field
+
+# products.id는 Postgres integer(int32)다 — 범위 밖 입력은 DB 오류(500) 대신 422로 막는다.
+ProductId = Annotated[int, Field(ge=1, le=2_147_483_647)]
 
 
 class ORMModel(BaseModel):

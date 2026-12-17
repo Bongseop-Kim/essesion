@@ -22,6 +22,7 @@ from api.domains.products.schemas import (
     SortOption,
 )
 from api.errors import NotFoundError
+from api.schemas import ProductId
 
 router = APIRouter(tags=["products"])
 
@@ -109,7 +110,7 @@ async def list_products(
 
 
 @router.get("/products/{product_id}", response_model=ProductOut)
-async def get_product(product_id: int, session: SessionDep, user: OptionalUser) -> ProductOut:
+async def get_product(product_id: ProductId, session: SessionDep, user: OptionalUser) -> ProductOut:
     query, _ = _product_query(user)
     row = (await session.execute(query.where(Product.id == product_id))).first()
     if row is None:
@@ -120,7 +121,7 @@ async def get_product(product_id: int, session: SessionDep, user: OptionalUser) 
 
 
 @router.put("/products/{product_id}/like", status_code=204)
-async def like_product(product_id: int, session: SessionDep, user: CurrentUser) -> None:
+async def like_product(product_id: ProductId, session: SessionDep, user: CurrentUser) -> None:
     if await session.get(Product, product_id) is None:
         raise NotFoundError("상품을 찾을 수 없습니다")
     await session.execute(
@@ -132,7 +133,7 @@ async def like_product(product_id: int, session: SessionDep, user: CurrentUser) 
 
 
 @router.delete("/products/{product_id}/like", status_code=204)
-async def unlike_product(product_id: int, session: SessionDep, user: CurrentUser) -> None:
+async def unlike_product(product_id: ProductId, session: SessionDep, user: CurrentUser) -> None:
     await session.execute(
         delete(ProductLike).where(
             ProductLike.user_id == user.id, ProductLike.product_id == product_id

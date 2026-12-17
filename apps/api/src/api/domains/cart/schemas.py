@@ -6,6 +6,7 @@ from pydantic import BaseModel, Field, field_validator
 from api.domains.coupons.schemas import UserCouponOut
 from api.domains.products.schemas import ProductOptionOut, ProductOut
 from api.domains.reform.schemas import ReformDataIn, ReformDataOut
+from api.schemas import ProductId
 
 MAX_CART_ITEMS = 50
 MAX_CART_QUANTITY = 10_000
@@ -18,7 +19,7 @@ class CartItemIn(BaseModel):
     item_id: CartItemId  # 클라이언트 합성 키
     item_type: Literal["product", "reform"]
     quantity: int = Field(le=MAX_CART_QUANTITY)
-    product_id: int | None = None
+    product_id: ProductId | None = None
     selected_option_id: str | None = Field(default=None, max_length=MAX_OPTION_ID_LENGTH)
     reform_data: ReformDataIn | None = None
     applied_user_coupon_id: uuid.UUID | None = None
