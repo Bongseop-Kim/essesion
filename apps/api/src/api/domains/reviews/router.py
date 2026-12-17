@@ -12,6 +12,7 @@ from api.db import SessionDep
 from api.deps import CurrentUser
 from api.errors import ConflictError, DomainError, NotFoundError
 from api.integrations.gcs import assets_bucket_name
+from api.schemas import ProductId
 
 from . import service
 from .schemas import (
@@ -43,7 +44,7 @@ async def create_review(
 async def list_reviews(
     session: SessionDep,
     request: Request,
-    product_id: Annotated[int | None, Query(ge=1)] = None,
+    product_id: Annotated[ProductId | None, Query()] = None,
     order_type: ServiceReviewOrderType | None = None,
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
     offset: Annotated[int, Query(ge=0)] = 0,

@@ -33,6 +33,19 @@ async def test_public_list_and_detail(client, db_session):
     assert detail.json()["likes"] == 0
 
 
+async def test_product_id_out_of_int32_range_is_rejected(client, db_session, settings):
+    """products.id는 int32 — 범위 밖 id는 DB 오류(500)가 아니라 422로 막는다."""
+    admin = await make_admin(db_session)
+    headers = auth_headers(admin, settings)
+    too_big = 2_147_483_648
+
+    assert (await client.get(f"/products/{too_big}")).status_code == 422
+    assert (await client.get(f"/admin/products/{too_big}", headers=headers)).status_code == 422
+    assert (await client.get(f"/reviews?product_id={too_big}")).status_code == 422
+    assert (await client.get(f"/inquiries/public?product_id={too_big}")).status_code == 422
+    assert (await client.get("/products/2147483647")).status_code == 404
+
+
 async def test_like_unlike_and_is_liked(client, db_session, settings):
     product = await make_product(db_session)
     user = await make_user(db_session)

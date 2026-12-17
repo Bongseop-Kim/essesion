@@ -14,7 +14,7 @@ from api.db import SessionDep
 from api.deps import CurrentUser, OptionalUser, ensure_owner
 from api.domains.reviews.service import masked_author_name
 from api.errors import DomainError
-from api.schemas import ORMModel
+from api.schemas import ORMModel, ProductId
 
 router = APIRouter(tags=["inquiries"])
 
@@ -26,7 +26,7 @@ class InquiryCreateRequest(BaseModel):
     category: InquiryCategory = "일반"
     title: str = Field(min_length=1, max_length=200)
     content: str = Field(min_length=1, max_length=5000)
-    product_id: int | None = None
+    product_id: ProductId | None = None
     is_secret: bool = True
 
 
@@ -35,7 +35,7 @@ class InquiryUpdateRequest(BaseModel):
     category: InquiryCategory = cast(InquiryCategory, None)
     title: str = Field(default=cast(str, None), min_length=1, max_length=200)
     content: str = Field(default=cast(str, None), min_length=1, max_length=5000)
-    product_id: int | None = None
+    product_id: ProductId | None = None
     is_secret: bool = cast(bool, None)
 
 
@@ -96,7 +96,7 @@ async def list_my_inquiries(session: SessionDep, user: CurrentUser) -> list[Inqu
 async def list_public_inquiries(
     session: SessionDep,
     user: OptionalUser,
-    product_id: Annotated[int | None, Query(ge=1)] = None,
+    product_id: Annotated[ProductId | None, Query()] = None,
     category: PublicInquiryCategory | None = None,
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
     offset: Annotated[int, Query(ge=0)] = 0,

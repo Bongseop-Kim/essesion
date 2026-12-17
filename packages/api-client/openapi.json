@@ -4271,6 +4271,8 @@
           "product_id": {
             "anyOf": [
               {
+                "maximum": 2147483647.0,
+                "minimum": 1.0,
                 "type": "integer"
               },
               {
@@ -6907,6 +6909,8 @@
           "product_id": {
             "anyOf": [
               {
+                "maximum": 2147483647.0,
+                "minimum": 1.0,
                 "type": "integer"
               },
               {
@@ -7037,6 +7041,8 @@
           "product_id": {
             "anyOf": [
               {
+                "maximum": 2147483647.0,
+                "minimum": 1.0,
                 "type": "integer"
               },
               {
@@ -8643,6 +8649,8 @@
           "product_id": {
             "anyOf": [
               {
+                "maximum": 2147483647.0,
+                "minimum": 1.0,
                 "type": "integer"
               },
               {
@@ -17877,6 +17885,8 @@
             "name": "product_id",
             "required": true,
             "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
               "title": "Product Id",
               "type": "integer"
             }
@@ -17922,6 +17932,8 @@
             "name": "product_id",
             "required": true,
             "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
               "title": "Product Id",
               "type": "integer"
             }
@@ -19949,6 +19961,7 @@
             "schema": {
               "anyOf": [
                 {
+                  "maximum": 2147483647,
                   "minimum": 1,
                   "type": "integer"
                 },
@@ -21274,6 +21287,8 @@
             "name": "product_id",
             "required": true,
             "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
               "title": "Product Id",
               "type": "integer"
             }
@@ -21321,6 +21336,8 @@
             "name": "product_id",
             "required": true,
             "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
               "title": "Product Id",
               "type": "integer"
             }
@@ -21359,6 +21376,8 @@
             "name": "product_id",
             "required": true,
             "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
               "title": "Product Id",
               "type": "integer"
             }
@@ -21544,6 +21563,7 @@
             "schema": {
               "anyOf": [
                 {
+                  "maximum": 2147483647,
                   "minimum": 1,
                   "type": "integer"
                 },

@@ -20,7 +20,7 @@ from api.domains.products.schemas import Category, Color, Material, Pattern, Pro
 from api.errors import ConflictError, DomainError, NotFoundError
 from api.integrations.gcs import assets_bucket_name, public_asset_url
 from api.numbering import generate_number
-from api.schemas import ORMModel, StrictModel
+from api.schemas import ORMModel, ProductId, StrictModel
 
 ProductSort = Literal["created_at", "updated_at", "name", "price", "stock"]
 
@@ -748,7 +748,7 @@ async def delete_admin_product_image_upload(
 
 @router.get("/{product_id}", response_model=AdminProductDetailOut)
 async def admin_get_product(
-    product_id: int, session: SessionDep, admin: AdminUser
+    product_id: ProductId, session: SessionDep, admin: AdminUser
 ) -> AdminProductDetailOut:
     product = await session.get(Product, product_id)
     if product is None:
@@ -813,7 +813,7 @@ async def admin_create_product(
 
 @router.patch("/{product_id}", response_model=AdminProductDetailOut)
 async def admin_update_product(
-    product_id: int,
+    product_id: ProductId,
     body: AdminProductUpdateRequest,
     session: SessionDep,
     admin: AdminUser,
