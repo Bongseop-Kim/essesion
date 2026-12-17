@@ -874,6 +874,122 @@ async def test_webhook_done_mixed_state_opens_one_incident(client, db_session, s
     assert resolved.json()["status"] == "resolved"
 
 
+def _mock_done_lookup(order: Order, payment_key: str):
+    return respx.get(f"{TOSS_PAYMENTS}/{payment_key}").mock(
+        return_value=Response(
+            200,
+            json={
+                "paymentKey": payment_key,
+                "status": "DONE",
+                "orderId": str(order.payment_group_id),
+                "totalAmount": order.total_price,
+            },
+        )
+    )
+
+
+@respx.mock
+async def test_webhook_done_acks_orders_advanced_after_payment(client, db_session):
+    """결제 뒤 정상 진행한 주문(repair 발송중·sale 배송중)에 늦게 온 DONE은 멱등 ACK한다."""
+    user = await make_user(db_session)
+    for order_type, status in (("repair", "발송중"), ("sale", "배송중")):
+        payment_key = f"advanced-{order_type}-key-12345678"
+        order = await make_order(
+            db_session,
+            user,
+            order_type=order_type,
+            status=status,
+            total_price=36500,
+            payment_key=payment_key,
+            paid_at=datetime.now(UTC),
+        )
+        _mock_done_lookup(order, payment_key)
+
+        res = await client.post("/payments/webhook", json={"paymentKey": payment_key})
+
+        assert res.status_code == 200
+        assert res.json()["action"] == "already_consistent"
+    incident_count = await db_session.scalar(select(func.count()).select_from(PaymentIncident))
+    assert incident_count == 0
+
+
+@respx.mock
+async def test_webhook_done_on_canceled_paid_order_still_opens_mixed_state(client, db_session):
+    """paid_at은 취소에도 남는다 — 취소 주문에 온 DONE(환불 누락 의심)은 ACK하지 않는다."""
+    user = await make_user(db_session)
+    payment_key = "canceled-paid-key-12345678"
+    order = await make_order(
+        db_session,
+        user,
+        status="취소",
+        total_price=36500,
+        payment_key=payment_key,
+        paid_at=datetime.now(UTC),
+    )
+    _mock_done_lookup(order, payment_key)
+
+    res = await client.post("/payments/webhook", json={"paymentKey": payment_key})
+
+    assert res.status_code == 200
+    assert res.json()["reason"] == "inconsistent_state"
+    incidents = list(await db_session.scalars(select(PaymentIncident)))
+    assert [incident.incident_type for incident in incidents] == ["mixed_state"]
+
+
+@respx.mock
+async def test_mixed_state_reconcile_resolves_when_order_advanced_after_payment(
+    client, db_session, settings
+):
+    """기존 오탐 incident(결제 뒤 발송중)는 재확인하면 domain_consistent가 되어 닫을 수 있다."""
+    user = await make_user(db_session)
+    admin = await make_admin(db_session)
+    payment_key = "legacy-false-positive-12345678"
+    order = await make_order(
+        db_session,
+        user,
+        order_type="repair",
+        status="발송중",
+        total_price=36500,
+        payment_key=payment_key,
+        paid_at=datetime.now(UTC),
+    )
+    incident = PaymentIncident(
+        operation_id=str(uuid.uuid4()),
+        request_id="req-webhook",
+        order_id=order.id,
+        incident_type="mixed_state",
+        expected_amount=order.total_price,
+        observed_amount=order.total_price,
+        details={
+            "phase": "webhook_done_mixed_state",
+            "provider_status": "DONE",
+            "payment_group_id": str(order.payment_group_id),
+            "lookup_payment_key": payment_key,
+            "order_statuses": ["발송중"],
+        },
+    )
+    db_session.add(incident)
+    await db_session.commit()
+    _mock_done_lookup(order, payment_key)
+
+    reconciled = await client.post(
+        f"/admin/payment-incidents/{incident.id}/reconcile",
+        headers=auth_headers(admin, settings),
+    )
+    assert reconciled.status_code == 200, reconciled.text
+    evidence = reconciled.json()["details"]["reconciliation"]
+    assert evidence["domain_consistent"] is True
+    assert evidence["apply_result"] == "already_consistent"
+
+    resolved = await client.post(
+        f"/admin/payment-incidents/{incident.id}/resolve",
+        json={"operation_id": str(uuid.uuid4()), "memo": "결제 뒤 발송중 주문의 늦은 웹훅"},
+        headers=auth_headers(admin, settings),
+    )
+    assert resolved.status_code == 200, resolved.text
+    assert resolved.json()["status"] == "resolved"
+
+
 @respx.mock
 async def test_webhook_done_amount_mismatch_opens_one_incident(client, db_session, settings):
     user = await make_user(db_session)
