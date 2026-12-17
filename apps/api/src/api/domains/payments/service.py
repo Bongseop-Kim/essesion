@@ -97,6 +97,17 @@ def _post_status(order: Order) -> str:
     return "접수"
 
 
+def _payment_applied(order: Order) -> bool:
+    """결제 확정이 반영된 주문인지 — 결제 직후 상태보다 전진한 주문(발송중·배송중 등)도 참.
+
+    paid_at은 취소·롤백에도 지워지지 않으므로 결제 전·종료 상태를 함께 배제한다.
+    결제 직후 상태 일치는 paid_at 없는 이관 주문을 위한 기존 판정이다.
+    """
+    if order.status in ("대기중", "결제중", "취소", "실패"):
+        return False
+    return order.paid_at is not None or order.status == _post_status(order)
+
+
 async def _group_orders(
     session: AsyncSession, group_id: uuid.UUID, *, for_update: bool = False
 ) -> list[Order]:
@@ -455,7 +466,7 @@ async def reconcile_confirmed_payment(
         await session.commit()
         return False, "missing_payment_group"
     post_map = {order.id: _post_status(order) for order in orders}
-    if all(order.status == post_map[order.id] for order in orders):
+    if all(_payment_applied(order) for order in orders):
         if any(order.payment_key != payment_key for order in orders):
             await session.commit()
             return False, "payment_key_mismatch"
@@ -541,10 +552,7 @@ async def confirmed_payment_is_consistent(
     orders = await _group_orders(session, group_id, for_update=True)
     if not orders:
         return False
-    post_map = {order.id: _post_status(order) for order in orders}
-    return all(
-        order.status == post_map[order.id] and order.payment_key == payment_key for order in orders
-    )
+    return all(_payment_applied(order) and order.payment_key == payment_key for order in orders)
 
 
 async def _notify_payment_done(
@@ -927,7 +935,7 @@ async def reconcile_from_webhook(
 
     if toss_status == "DONE":
         total = sum(o.total_price for o in orders)
-        all_post_payment = all(o.status == post_map[o.id] for o in orders)
+        all_post_payment = all(_payment_applied(o) for o in orders)
         provider_key_matches = payment.get("paymentKey") == payment_key
         stored_keys_match = all(o.payment_key == payment_key for o in orders)
         stored_keys_compatible = all(o.payment_key in (None, payment_key) for o in orders)
