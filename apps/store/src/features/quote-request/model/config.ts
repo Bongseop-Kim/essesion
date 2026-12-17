@@ -23,11 +23,7 @@ export const QUOTE_REQUEST_FILTERS: readonly {
 ];
 
 type StatusTone =
-  | "neutral"
-  | "positive"
-  | "critical"
-  | "warning"
-  | "informative";
+  "neutral" | "positive" | "critical" | "warning" | "informative";
 
 const STATUS_TONES: Record<QuoteRequestStatus, StatusTone> = {
   요청: "neutral",

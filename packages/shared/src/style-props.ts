@@ -19,11 +19,7 @@ import type {
 export type TokenColor = ColorToken | (string & {});
 export type TokenSpacing = 0 | SpacingToken | (string & {});
 export type TokenSize =
-  | number
-  | SpacingToken
-  | SizeToken
-  | "full"
-  | (string & {});
+  number | SpacingToken | SizeToken | "full" | (string & {});
 export type TokenRadius = 0 | RadiusToken | (string & {});
 export type TokenShadow = ShadowToken | (string & {});
 export type TokenZIndex = number | ZIndexToken | (string & {});

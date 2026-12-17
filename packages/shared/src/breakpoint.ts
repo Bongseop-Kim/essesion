@@ -6,8 +6,7 @@ export const breakpoints = { sm: 480, md: 768, lg: 1280, xl: 1440 } as const;
 export type Breakpoint = "base" | keyof typeof breakpoints;
 
 export type ResponsiveValue<T> =
-  | T
-  | { base?: T; sm?: T; md?: T; lg?: T; xl?: T };
+  T | { base?: T; sm?: T; md?: T; lg?: T; xl?: T };
 
 const ORDER = [
   "base",
