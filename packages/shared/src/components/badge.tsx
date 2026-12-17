@@ -3,12 +3,7 @@ import type { ComponentPropsWithRef } from "react";
 import { cn } from "../cn";
 
 type Tone =
-  | "neutral"
-  | "brand"
-  | "critical"
-  | "positive"
-  | "warning"
-  | "informative";
+  "neutral" | "brand" | "critical" | "positive" | "warning" | "informative";
 
 const toneVariants: Record<
   "weak" | "solid" | "outline",

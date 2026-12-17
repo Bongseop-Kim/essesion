@@ -3,9 +3,7 @@ import type { ReactNode } from "react";
 
 /** 상세 "정보" 탭 장문 가이드(수선·주문제작)의 섹션 조각 — pen 시안 R-B v8·C3 v2 공통 형식. */
 export type SurfaceColor =
-  | "bg.layer-default"
-  | "bg.neutral-weak"
-  | "bg.neutral-inverted";
+  "bg.layer-default" | "bg.neutral-weak" | "bg.neutral-inverted";
 
 export function GuideSection({
   bg = "bg.layer-default",

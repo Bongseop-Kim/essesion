@@ -134,10 +134,7 @@ export type CustomOrderSectionId =
   | "attachment";
 
 export type CustomOrderFieldId =
-  | "quantity"
-  | "tieWidth"
-  | "dimple"
-  | "turnKnot";
+  "quantity" | "tieWidth" | "dimple" | "turnKnot";
 
 export type CustomOrderValidationError = {
   section: CustomOrderSectionId;
